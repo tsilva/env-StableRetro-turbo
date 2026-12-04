@@ -1,6 +1,7 @@
 import ast
 import importlib.util
 import json
+import re
 import tarfile
 import tomllib
 from pathlib import Path
@@ -362,7 +363,7 @@ def test_release_wheel_builds_use_persistent_ccache():
         assert "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache" in platform["environment"]
         assert "ccache --show-stats" in platform["repair-wheel-command"]
 
-    assert "actions/cache@v4" in workflow
+    assert re.search(r"^\s*uses: actions/cache@[0-9a-f]{40}\b", workflow, re.MULTILINE)
     assert "path: .ccache" in workflow
     assert (
         "key: ccache-v1-${{ matrix.platform }}-${{ runner.arch }}-${{ github.sha }}"
