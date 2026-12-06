@@ -342,7 +342,7 @@ def test_wheel_build_parallelizes_cores_without_rebuilding_native_snes():
     setup_source = (root / "setup.py").read_text(encoding="utf-8")
 
     assert "cmake>=3.28" in pyproject["build-system"]["requires"]
-    assert "JOB_SERVER_AWARE TRUE" in cmake_source
+    assert re.search(r"\bJOB_SERVER_AWARE\s+TRUE\b", cmake_source)
     assert "set(core_env_command env)" in cmake_source
     assert "function(prepend_compiler_launcher" in cmake_source
     assert "${CMAKE_C_COMPILER_LAUNCHER}" in cmake_source
