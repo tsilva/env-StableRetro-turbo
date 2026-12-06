@@ -429,8 +429,18 @@ def test_release_publishes_audited_sdist_and_github_release():
 
     assert "release_build.py build-sdist" in workflow
     assert "dist/*.tar.gz" in workflow
-    assert "gh release create" in workflow
-    assert '--repo "${GITHUB_REPOSITORY}"' in workflow
+    _, release = workflow.split("\n  github-release:\n", maxsplit=1)
+    assert re.search(
+        r"(?m)^\s+uses: tsilva/\.github/\.github/actions/"
+        r"publish-github-package-release@[0-9a-f]{40}$",
+        release,
+    )
+    assert "      - publish\n" in release
+    assert "contents: write" in release
+    assert "id-token: write" not in release
+    assert "asset-directory: release-assets" in release
+    assert "release-title-file: ${{ runner.temp }}/release-title.txt" in release
+    assert "require-existing-tag: 'true'" in release
 
 
 def test_release_cache_paths_are_platform_scoped(tmp_path):
