@@ -34,14 +34,17 @@ endif()
 
 find_package(Git QUIET)
 
-file(READ "${CMAKE_SOURCE_DIR}/env_stableretro_turbo/VERSION.txt" ENV_STABLERETRO_TURBO_VERSION)
-string(REGEX REPLACE "\n$" "" ENV_STABLERETRO_TURBO_VERSION "${ENV_STABLERETRO_TURBO_VERSION}")
+file(READ "${CMAKE_SOURCE_DIR}/env_stableretro_turbo/VERSION.txt"
+     ENV_STABLERETRO_TURBO_VERSION)
+string(REGEX REPLACE "\n$" "" ENV_STABLERETRO_TURBO_VERSION
+                     "${ENV_STABLERETRO_TURBO_VERSION}")
 string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+" PROJECT_VERSION
              "${ENV_STABLERETRO_TURBO_VERSION}")
 if(NOT PROJECT_VERSION)
   message(
     FATAL_ERROR
-      "Unable to derive a CMake project version from ${ENV_STABLERETRO_TURBO_VERSION}")
+      "Unable to derive a CMake project version from ${ENV_STABLERETRO_TURBO_VERSION}"
+  )
 endif()
 set_property(
   DIRECTORY
@@ -86,7 +89,8 @@ option(ENABLE_HW_RENDER
        OFF)
 option(BUILD_N64 "Build Parallel N64 core (requires OpenGL headers)" ON)
 option(ENABLE_CAPNPROTO "Enable CapnProto-based search save/load support" ON)
-option(ENV_STABLERETRO_TURBO_USE_SYSTEM_LIBZIP "Use system libzip when available" ON)
+option(ENV_STABLERETRO_TURBO_USE_SYSTEM_LIBZIP
+       "Use system libzip when available" ON)
 
 set(BUILD_PYTHON
     ON
@@ -201,10 +205,12 @@ endfunction()
 function(add_core platform core_name)
   set(target_name ${core_name}_libretro${CMAKE_SHARED_LIBRARY_SUFFIX})
   get_filename_component(
-    TARGET_PATH "${PYLIB_DIRECTORY}/env_stableretro_turbo/cores/${target_name}" ABSOLUTE)
+    TARGET_PATH "${PYLIB_DIRECTORY}/env_stableretro_turbo/cores/${target_name}"
+    ABSOLUTE)
   list(APPEND CORES "${TARGET_PATH}")
-  list(APPEND COREINFO
-       "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}.json")
+  list(
+    APPEND COREINFO
+    "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}.json")
   set(CORES
       "${CORES}"
       PARENT_SCOPE)
@@ -229,10 +235,12 @@ function(add_core platform core_name)
   endif()
 
   add_custom_command(
-    OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}-version"
+    OUTPUT
+      "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}-version"
     COMMAND
       ${CMAKE_COMMAND} -E touch
-      "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}-version")
+      "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}-version"
+  )
 
   if(WIN32)
     set(libretro_platform platform=win)
@@ -292,7 +300,8 @@ function(add_core platform core_name)
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/cores/${platform}/${subdir}"
     DEPENDS
       "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}-version"
-      JOB_SERVER_AWARE TRUE)
+      JOB_SERVER_AWARE
+      TRUE)
   unset(core_ldflags)
   add_custom_command(
     OUTPUT "${PYLIB_DIRECTORY}/env_stableretro_turbo/cores/${core_name}.json"
@@ -301,7 +310,8 @@ function(add_core platform core_name)
       "${CMAKE_CURRENT_SOURCE_DIR}/cores/${platform}.json"
       "${PYLIB_DIRECTORY}/env_stableretro_turbo/cores/${core_name}.json"
     DEPENDS
-      "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}-version")
+      "${CMAKE_CURRENT_SOURCE_DIR}/env_stableretro_turbo/cores/${core_name}-version"
+  )
 
   add_custom_target(
     ${platform} ALL
@@ -518,16 +528,19 @@ if(CAPN_PROTO_FOUND)
   target_link_libraries(retro-capnp retro-base CapnProto::capnp)
 endif()
 
-include_directories(src env_stableretro_turbo third-party/pybind11/include third-party
-                    third-party/gtest/googletest/include ${Python_INCLUDE_DIRS})
+include_directories(
+  src env_stableretro_turbo third-party/pybind11/include third-party
+  third-party/gtest/googletest/include ${Python_INCLUDE_DIRS})
 
 if(BUILD_PYTHON)
   add_library(env_stableretro_turbo SHARED src/retro.cpp)
   target_compile_features(env_stableretro_turbo PRIVATE cxx_std_17)
   set_target_properties(
     env_stableretro_turbo
-    PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${PYLIB_DIRECTORY}/env_stableretro_turbo"
-               RUNTIME_OUTPUT_DIRECTORY "${PYLIB_DIRECTORY}/env_stableretro_turbo"
+    PROPERTIES LIBRARY_OUTPUT_DIRECTORY
+               "${PYLIB_DIRECTORY}/env_stableretro_turbo"
+               RUNTIME_OUTPUT_DIRECTORY
+               "${PYLIB_DIRECTORY}/env_stableretro_turbo"
                OUTPUT_NAME _retro
                PREFIX ""
                SUFFIX ${PYEXT_SUFFIX})

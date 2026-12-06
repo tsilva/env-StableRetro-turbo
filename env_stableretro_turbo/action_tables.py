@@ -11,10 +11,7 @@ from typing import Any, TypeAlias
 
 from env_stableretro_turbo.enums import Actions
 
-
-RESERVED_ACTION_SET_NAMES = frozenset(
-    {"all", "filtered", "discrete", "multi_discrete"}
-)
+RESERVED_ACTION_SET_NAMES = frozenset({"all", "filtered", "discrete", "multi_discrete"})
 
 PlayerAction: TypeAlias = Sequence[str]
 JointAction: TypeAlias = Sequence[PlayerAction]
@@ -64,7 +61,7 @@ def load_action_sets(game: str, inttype: Any) -> dict[str, tuple[str, Any]]:
                 packaged_metadata = json.loads(packaged.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError) as exc:
                 raise ValueError(
-                    f"could not load packaged action metadata for {game!r}: {exc}"
+                    f"could not load packaged action metadata for {game!r}: {exc}",
                 ) from exc
             raw = packaged_metadata.get("action_sets")
     if raw is None:
@@ -78,11 +75,11 @@ def load_action_sets(game: str, inttype: Any) -> dict[str, tuple[str, Any]]:
         folded = name.casefold()
         if folded in RESERVED_ACTION_SET_NAMES:
             raise ValueError(
-                f"metadata action set {name!r} for {game!r} collides with a built-in mode"
+                f"metadata action set {name!r} for {game!r} collides with a built-in mode",
             )
         if folded in result:
             raise ValueError(
-                f"metadata action_sets for {game!r} contains case-insensitive duplicate {name!r}"
+                f"metadata action_sets for {game!r} contains case-insensitive duplicate {name!r}",
             )
         result[folded] = (name, table)
     return result
@@ -124,7 +121,7 @@ def _player_buttons(
         except KeyError as exc:
             valid = ", ".join(repr(name) for name in button_to_index)
             raise ValueError(
-                f"{context} contains unknown button {label!r}; valid labels: {valid}"
+                f"{context} contains unknown button {label!r}; valid labels: {valid}",
             ) from exc
         labels.append(label)
         seen.add(label)
@@ -178,7 +175,7 @@ def normalize_action_table(
             )
             if len(player_actions) != players:
                 raise ValueError(
-                    f"{context} action {action_index} must contain exactly {players} player actions"
+                    f"{context} action {action_index} must contain exactly {players} player actions",
                 )
             public_players: list[tuple[str, ...]] = []
             player_masks: list[int] = []
@@ -193,15 +190,13 @@ def normalize_action_table(
                 )
                 public_players.append(labels)
                 player_masks.append(mask)
-                player_meanings.append(
-                    f"p{player_index + 1}_{_player_meaning(labels)}"
-                )
+                player_meanings.append(f"p{player_index + 1}_{_player_meaning(labels)}")
             public_action = tuple(public_players)
             action_masks = tuple(player_masks)
             meaning = "__".join(player_meanings)
         if action_masks in seen_masks:
             raise ValueError(
-                f"{context} action {action_index} duplicates an earlier controller action"
+                f"{context} action {action_index} duplicates an earlier controller action",
             )
         normalized.append(public_action)
         meanings.append(meaning)
@@ -242,7 +237,7 @@ def resolve_action_spec(
             valid = sorted(RESERVED_ACTION_SET_NAMES | set(action_sets))
             raise ValueError(
                 f"unknown use_restricted_actions value {value!r} for {game!r}; "
-                f"valid values: {', '.join(valid)}"
+                f"valid values: {', '.join(valid)}",
             ) from exc
     normalized, meanings, masks, table_hash = normalize_action_table(
         table,

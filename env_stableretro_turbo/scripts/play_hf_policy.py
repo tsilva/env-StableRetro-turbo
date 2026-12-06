@@ -19,7 +19,6 @@ from env_stableretro_turbo.testing.hf_policy import (
     resolve_hf_policy_path,
 )
 
-
 DEFAULT_REPO_ID = "tsilva/SuperMarioBros-NES_Level1"
 DEFAULT_FILENAME = "ppo_supermariobros-nes-v0_4500000_steps.zip"
 
@@ -128,7 +127,9 @@ def run(args: argparse.Namespace) -> int:
         if previous_render_skip is None:
             os.environ.pop("ENV_STABLERETRO_TURBO_DISABLE_RENDER_SKIP", None)
         else:
-            os.environ["ENV_STABLERETRO_TURBO_DISABLE_RENDER_SKIP"] = previous_render_skip
+            os.environ["ENV_STABLERETRO_TURBO_DISABLE_RENDER_SKIP"] = (
+                previous_render_skip
+            )
 
     print(
         f"{args.event} did not fire within {args.episodes} episodes "

@@ -12,7 +12,6 @@ import numpy as np
 import env_stableretro_turbo as retro
 from env_stableretro_turbo.vec_env import RetroVecEnv
 
-
 MARIO_SIMPLE_ACTIONS = np.array(
     [
         [0, 0, 0, 0, 0, 0, 0, 0, 0],  # noop

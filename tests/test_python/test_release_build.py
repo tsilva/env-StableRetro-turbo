@@ -60,13 +60,17 @@ def test_version_file_is_the_single_source_of_truth():
     assert (root / "setup.py").read_text(encoding="utf-8").count(
         'env_stableretro_turbo" / "VERSION.txt',
     ) == 1
-    assert "../env_stableretro_turbo/VERSION.txt" in (root / "docs" / "conf.py").read_text(
+    assert "../env_stableretro_turbo/VERSION.txt" in (
+        root / "docs" / "conf.py"
+    ).read_text(
         encoding="utf-8",
     )
     assert "env_stableretro_turbo/VERSION.txt" in (
         root / ".github" / "workflows" / "release.yml"
     ).read_text(encoding="utf-8")
-    assert (root / "env_stableretro_turbo" / "__init__.py").read_text(encoding="utf-8").count(
+    assert (root / "env_stableretro_turbo" / "__init__.py").read_text(
+        encoding="utf-8",
+    ).count(
         "VERSION.txt",
     ) == 1
     assert version_path.read_text(encoding="utf-8").strip()
@@ -88,8 +92,8 @@ def test_release_parity_fetches_hash_pinned_roms_from_private_r2():
     assert "aws s3 cp" in workflow
     assert '"turbobench-cli==2.0.6"' in workflow
     assert "turbobench-cli=2026-09-02T14:27:04.219491Z" in workflow
-    assert 'AWS_REGION: auto' in workflow
-    assert 'if: ${{ always() }}' in workflow
+    assert "AWS_REGION: auto" in workflow
+    assert "if: ${{ always() }}" in workflow
     assert "candidate/*-cp314-cp314-*.whl" in workflow
     assert "canonical cp311 wheel" not in workflow
     assert manifest == {
@@ -155,8 +159,12 @@ def test_should_ignore_root_build_but_not_skill_build_directory():
 def test_rom_payload_detection_is_path_scoped():
     release_build = _release_build_module()
 
-    assert release_build.is_rom_payload(Path("env_stableretro_turbo/data/stable/Foo/rom.nes"))
-    assert release_build.is_rom_payload(Path("env_stableretro_turbo/data/stable/Foo/rom.md"))
+    assert release_build.is_rom_payload(
+        Path("env_stableretro_turbo/data/stable/Foo/rom.nes"),
+    )
+    assert release_build.is_rom_payload(
+        Path("env_stableretro_turbo/data/stable/Foo/rom.md"),
+    )
     assert not release_build.is_rom_payload(
         Path("env_stableretro_turbo/data/stable/Foo/rom.sha"),
     )
@@ -228,7 +236,7 @@ def test_sdist_audit_accepts_clean_source_and_rejects_rom_payload(
             member.type = tarfile.DIRTYPE
             archive.addfile(member)
         saved_state = tarfile.TarInfo(
-            f"{root}/env_stableretro_turbo/data/stable/Breakout-Atari2600-v0/Start.state"
+            f"{root}/env_stableretro_turbo/data/stable/Breakout-Atari2600-v0/Start.state",
         )
         saved_state.size = 0
         archive.addfile(saved_state)
@@ -250,11 +258,14 @@ def test_sdist_audit_accepts_clean_source_and_rejects_rom_payload(
             member.type = tarfile.DIRTYPE
             archive.addfile(member)
         saved_state = tarfile.TarInfo(
-            f"{root}/env_stableretro_turbo/data/stable/Breakout-Atari2600-v0/Start.state"
+            f"{root}/env_stableretro_turbo/data/stable/Breakout-Atari2600-v0/Start.state",
         )
         saved_state.size = 0
         archive.addfile(saved_state)
-        archive.add(rom, arcname=f"{root}/env_stableretro_turbo/data/stable/Game/rom.nes")
+        archive.add(
+            rom,
+            arcname=f"{root}/env_stableretro_turbo/data/stable/Game/rom.nes",
+        )
     contaminated = release_build.audit_sdist(sdist, version)
     assert contaminated["checks"]["no_rom_payloads"] is False
 
@@ -331,7 +342,7 @@ def test_wheel_build_parallelizes_cores_without_rebuilding_native_snes():
     setup_source = (root / "setup.py").read_text(encoding="utf-8")
 
     assert "cmake>=3.28" in pyproject["build-system"]["requires"]
-    assert "JOB_SERVER_AWARE TRUE" in cmake_source
+    assert re.search(r"\bJOB_SERVER_AWARE\s+TRUE\b", cmake_source)
     assert "set(core_env_command env)" in cmake_source
     assert "function(prepend_compiler_launcher" in cmake_source
     assert "${CMAKE_C_COMPILER_LAUNCHER}" in cmake_source
@@ -429,8 +440,18 @@ def test_release_publishes_audited_sdist_and_github_release():
 
     assert "release_build.py build-sdist" in workflow
     assert "dist/*.tar.gz" in workflow
-    assert "gh release create" in workflow
-    assert '--repo "${GITHUB_REPOSITORY}"' in workflow
+    _, release = workflow.split("\n  github-release:\n", maxsplit=1)
+    assert re.search(
+        r"(?m)^\s+uses: tsilva/\.github/\.github/actions/"
+        r"publish-github-package-release@[0-9a-f]{40}$",
+        release,
+    )
+    assert "      - publish\n" in release
+    assert "contents: write" in release
+    assert "id-token: write" not in release
+    assert "asset-directory: release-assets" in release
+    assert "release-title-file: ${{ runner.temp }}/release-title.txt" in release
+    assert "require-existing-tag: 'true'" in release
 
 
 def test_release_cache_paths_are_platform_scoped(tmp_path):

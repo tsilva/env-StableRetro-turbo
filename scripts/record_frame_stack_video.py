@@ -13,7 +13,6 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PROFILE_PATH = ROOT / "scripts" / "recording_profiles.json"
 
@@ -23,7 +22,9 @@ def _load_profile(path: Path, name: str) -> dict:
     for profile in raw.get("profiles", []):
         if profile.get("name") == name:
             return profile
-    available = ", ".join(sorted(p.get("name", "<unnamed>") for p in raw.get("profiles", [])))
+    available = ", ".join(
+        sorted(p.get("name", "<unnamed>") for p in raw.get("profiles", [])),
+    )
     raise SystemExit(f"Unknown profile {name!r}. Available profiles: {available}")
 
 
@@ -42,9 +43,16 @@ def _sample_actions(env, rng: np.random.Generator) -> np.ndarray:
     return np.asarray([env.action_space.sample() for _ in range(env.num_envs)])
 
 
-def _obs_canvas(obs: np.ndarray, frame_idx: int, scale: int, footer: str) -> Image.Image:
+def _obs_canvas(
+    obs: np.ndarray,
+    frame_idx: int,
+    scale: int,
+    footer: str,
+) -> Image.Image:
     if obs.ndim != 3:
-        raise ValueError(f"expected one image observation with shape HxWxC, got {obs.shape}")
+        raise ValueError(
+            f"expected one image observation with shape HxWxC, got {obs.shape}",
+        )
 
     height, width, channels = obs.shape
     panel_w = width * scale
@@ -65,14 +73,22 @@ def _obs_canvas(obs: np.ndarray, frame_idx: int, scale: int, footer: str) -> Ima
         )
         return canvas
     if channels != 4:
-        raise ValueError(f"expected raw RGB HxWx3 or stacked grayscale HxWx4, got {obs.shape}")
+        raise ValueError(
+            f"expected raw RGB HxWx3 or stacked grayscale HxWx4, got {obs.shape}",
+        )
 
-    canvas = Image.new("RGB", (panel_w * channels, panel_h + top + bottom), (14, 14, 14))
+    canvas = Image.new(
+        "RGB",
+        (panel_w * channels, panel_h + top + bottom),
+        (14, 14, 14),
+    )
     draw = ImageDraw.Draw(canvas)
     labels = ("oldest", "t-2", "t-1", "newest")
     for channel in range(channels):
         frame = Image.fromarray(obs[:, :, channel], mode="L")
-        frame = frame.resize((panel_w, panel_h), Image.Resampling.NEAREST).convert("RGB")
+        frame = frame.resize((panel_w, panel_h), Image.Resampling.NEAREST).convert(
+            "RGB",
+        )
         x = channel * panel_w
         canvas.paste(frame, (x, top))
         draw.text((x + 8, 8), f"{labels[channel]} c{channel}", fill=(235, 235, 235))
@@ -113,10 +129,11 @@ def main(argv=None) -> int:
     os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/matplotlib-stable-retro")
     os.environ["ENV_STABLERETRO_TURBO_DISABLE_AUDIO"] = "1"
 
-    import env_stableretro_turbo as retro
     from env_stableretro_turbo.vec_env import RetroVecEnv
 
-    resize_h, resize_w = (int(part) for part in str(profile["resize"]).lower().split("x", 1))
+    resize_h, resize_w = (
+        int(part) for part in str(profile["resize"]).lower().split("x", 1)
+    )
     crop = _parse_crop(profile.get("obs_crop"))
     if args.no_preprocessing:
         obs_resize = None

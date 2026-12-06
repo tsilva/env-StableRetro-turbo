@@ -9,7 +9,6 @@ import pathlib
 import re
 import sys
 
-
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -166,30 +165,41 @@ def main() -> int:
             print(f"skip existing {out_path}", file=sys.stderr)
             continue
 
-        env = env_stableretro_turbo.make(game=GAME, state=env_stableretro_turbo.State.NONE, render_mode="rgb_array")
+        env = env_stableretro_turbo.make(
+            game=GAME,
+            state=env_stableretro_turbo.State.NONE,
+            render_mode="rgb_array",
+        )
         try:
             env.reset()
             env.em.set_state(patch_level(base_raw, level_name))
-            settle_frames = max(args.settle_frames, MIN_SETTLE_FRAMES.get(level_name, 0))
+            settle_frames = max(
+                args.settle_frames,
+                MIN_SETTLE_FRAMES.get(level_name, 0),
+            )
             for _ in range(settle_frames):
                 env.em.step()
             raw = env.em.get_state()
             ram = raw[RAM_OFFSET : RAM_OFFSET + RAM_SIZE]
-            expected_world, expected_level, expected_area, expected_pointer = FINAL_EXPECTED.get(
-                level_name,
-                LEVELS[level_name],
+            expected_world, expected_level, expected_area, expected_pointer = (
+                FINAL_EXPECTED.get(
+                    level_name,
+                    LEVELS[level_name],
+                )
             )
             if ram[0x075F] != expected_world or ram[0x075C] != expected_level:
                 raise RuntimeError(
-                    f"{level_name} settled to world={ram[0x075F]} level={ram[0x075C]}"
+                    f"{level_name} settled to world={ram[0x075F]} level={ram[0x075C]}",
                 )
             if ram[0x0760] != expected_area:
                 raise RuntimeError(f"{level_name} settled to area={ram[0x0760]}")
             if ram[0x0750] != expected_pointer:
-                raise RuntimeError(f"{level_name} settled to pointer=0x{ram[0x0750]:02x}")
+                raise RuntimeError(
+                    f"{level_name} settled to pointer=0x{ram[0x0750]:02x}",
+                )
             if ram[0x0770] != 1 or ram[0x0772] < 3:
                 raise RuntimeError(
-                    f"{level_name} did not settle into gameplay: op={ram[0x0770]} task={ram[0x0772]}"
+                    f"{level_name} did not settle into gameplay: op={ram[0x0770]} task={ram[0x0772]}",
                 )
             with gzip.open(out_path, "wb", compresslevel=9) as fh:
                 fh.write(raw)
@@ -198,7 +208,7 @@ def main() -> int:
             print(
                 f"{level_name}: wrote {out_path} "
                 f"world={ram[0x075F] + 1} level={ram[0x075C] + 1} area={ram[0x0760]} "
-                f"raw={len(raw)} gzip={out_path.stat().st_size}"
+                f"raw={len(raw)} gzip={out_path.stat().st_size}",
             )
         finally:
             env.close()

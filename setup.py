@@ -46,7 +46,10 @@ PUBLIC_CORE_NAMES = tuple(
 )
 PUBLIC_DATA_PLATFORMS = frozenset(
     platform.strip()
-    for platform in os.environ.get("ENV_STABLERETRO_TURBO_PUBLIC_DATA_PLATFORMS", "").split(",")
+    for platform in os.environ.get(
+        "ENV_STABLERETRO_TURBO_PUBLIC_DATA_PLATFORMS",
+        "",
+    ).split(",")
     if platform.strip()
 )
 DEFAULT_CMAKE_ARGS = (
@@ -56,12 +59,18 @@ DEFAULT_CMAKE_ARGS = (
 )
 
 DATA_PACKAGE_DIRS = {
-    "env_stableretro_turbo.data.stable": SCRIPT_DIR / "env_stableretro_turbo" / "data" / "stable",
+    "env_stableretro_turbo.data.stable": SCRIPT_DIR
+    / "env_stableretro_turbo"
+    / "data"
+    / "stable",
     "env_stableretro_turbo.data.experimental": SCRIPT_DIR
     / "env_stableretro_turbo"
     / "data"
     / "experimental",
-    "env_stableretro_turbo.data.contrib": SCRIPT_DIR / "env_stableretro_turbo" / "data" / "contrib",
+    "env_stableretro_turbo.data.contrib": SCRIPT_DIR
+    / "env_stableretro_turbo"
+    / "data"
+    / "contrib",
 }
 
 
@@ -240,7 +249,9 @@ setup(
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.14",
     ],
-    ext_modules=[Extension("env_stableretro_turbo._retro", ["CMakeLists.txt", "src/*.cpp"])],
+    ext_modules=[
+        Extension("env_stableretro_turbo._retro", ["CMakeLists.txt", "src/*.cpp"]),
+    ],
     cmdclass={"build_ext": CMakeBuild},
     packages=[
         "retro",  # Compatibility shim

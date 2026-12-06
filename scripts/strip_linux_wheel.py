@@ -42,7 +42,10 @@ def refresh_record(root: Path) -> None:
 def repack_wheel(root: Path, wheel: Path) -> None:
     tmp_wheel = wheel.with_suffix(".whl.tmp")
     with zipfile.ZipFile(
-        tmp_wheel, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+        tmp_wheel,
+        "w",
+        compression=zipfile.ZIP_DEFLATED,
+        compresslevel=9,
     ) as zf:
         for path in sorted(p for p in root.rglob("*") if p.is_file()):
             rel = path.relative_to(root).as_posix()

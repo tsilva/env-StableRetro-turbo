@@ -30,13 +30,16 @@ def _reject_rosetta_process():
 
 _reject_rosetta_process()
 
-import env_stableretro_turbo.data
-from env_stableretro_turbo.action_tables import ActionTable
-from env_stableretro_turbo._retro import Movie
-from env_stableretro_turbo._retro import RetroEmulator as NativeRetroEmulator
-from env_stableretro_turbo._retro import core_path
-from env_stableretro_turbo.enums import Actions, Observations, State
-from env_stableretro_turbo.retro_env import RetroEnv
+# Run the architecture guard before loading the native extension.
+import env_stableretro_turbo.data  # noqa: E402
+from env_stableretro_turbo._retro import Movie  # noqa: E402
+from env_stableretro_turbo._retro import core_path  # noqa: E402
+from env_stableretro_turbo._retro import (  # noqa: E402
+    RetroEmulator as NativeRetroEmulator,
+)
+from env_stableretro_turbo.action_tables import ActionTable  # noqa: E402
+from env_stableretro_turbo.enums import Actions, Observations, State  # noqa: E402
+from env_stableretro_turbo.retro_env import RetroEnv  # noqa: E402
 
 GYMNASIUM_ENV_ID = "EnvStableRetroTurbo-v0"
 _GYMNASIUM_VECTOR_ENTRY_POINT = "env_stableretro_turbo:_make_gymnasium_vec_env"
@@ -167,7 +170,11 @@ def get_fbneo_rom_name(game, inttype=env_stableretro_turbo.data.Integrations.DEF
     """
     import json
 
-    metadata_path = env_stableretro_turbo.data.get_file_path(game, "metadata.json", inttype)
+    metadata_path = env_stableretro_turbo.data.get_file_path(
+        game,
+        "metadata.json",
+        inttype,
+    )
     if metadata_path and os.path.exists(metadata_path):
         try:
             with open(metadata_path) as f:
@@ -191,7 +198,11 @@ def is_fbneo_game(game, inttype=env_stableretro_turbo.data.Integrations.DEFAULT)
     """
     import json
 
-    metadata_path = env_stableretro_turbo.data.get_file_path(game, "metadata.json", inttype)
+    metadata_path = env_stableretro_turbo.data.get_file_path(
+        game,
+        "metadata.json",
+        inttype,
+    )
     if metadata_path and os.path.exists(metadata_path):
         try:
             with open(metadata_path) as f:
