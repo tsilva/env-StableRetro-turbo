@@ -21,13 +21,14 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "_scripts"))
 from pages_presentation import BASE_URL, finish_html  # noqa: E402
 
-
 project = "Stable-Retro"
 copyright = "2023 Farama Foundation"
 author = "Farama Foundation"
 
 # The full version, including alpha/beta/rc tags
-with open(os.path.join(os.path.dirname(__file__), "../env_stableretro_turbo/VERSION.txt")) as f:
+with open(
+    os.path.join(os.path.dirname(__file__), "../env_stableretro_turbo/VERSION.txt"),
+) as f:
     release = f.read().strip()
 
 

@@ -2,9 +2,11 @@ import json
 
 import pytest
 
-from env_stableretro_turbo.action_tables import normalize_action_table, resolve_action_spec
+from env_stableretro_turbo.action_tables import (
+    normalize_action_table,
+    resolve_action_spec,
+)
 from env_stableretro_turbo.enums import Actions
-
 
 NES_BUTTONS = ("B", None, "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A")
 

@@ -16,10 +16,10 @@ import pyglet
 # Importing the CLI must not require an active display. The real OpenGL context
 # is created when Interactive opens its visible window.
 pyglet.options["shadow_window"] = False
-from pyglet import gl
-from pyglet.window import key as keycodes
+from pyglet import gl  # noqa: E402
+from pyglet.window import key as keycodes  # noqa: E402
 
-import env_stableretro_turbo as retro
+import env_stableretro_turbo as retro  # noqa: E402
 
 
 def _environment_aspect_ratio(env, image_width, image_height):

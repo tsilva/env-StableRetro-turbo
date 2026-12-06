@@ -9,13 +9,14 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Literal
 
-import numpy as np
 import gymnasium as gym
+import numpy as np
 from gymnasium.vector import AutoresetMode, VectorEnv
 from gymnasium.vector.utils import batch_space
+
 import env_stableretro_turbo.data as retro_data
-from env_stableretro_turbo.enums import Actions, Observations
 from env_stableretro_turbo.action_tables import ActionTable
+from env_stableretro_turbo.enums import Actions, Observations
 
 _SERIALIZED_UNSET = object()
 
@@ -210,7 +211,10 @@ class RetroVecEnv(VectorEnv):
             raise ValueError("transport must be 'default' or 'numpy'")
         if info_frame_stack_keys is not None:
             raise ValueError("info_frame_stack_keys is unsupported and must be None")
-        if isinstance(use_restricted_actions, str) and use_restricted_actions == "default":
+        if (
+            isinstance(use_restricted_actions, str)
+            and use_restricted_actions == "default"
+        ):
             use_restricted_actions = Actions.FILTERED
         if inttype == "stable":
             inttype = retro_data.Integrations.STABLE
@@ -380,7 +384,8 @@ class RetroVecEnv(VectorEnv):
         if initial_state is None:
             state_payloads = ()
         elif isinstance(initial_state, Sequence) and not isinstance(
-            initial_state, (str, bytes, bytearray)
+            initial_state,
+            (str, bytes, bytearray),
         ):
             state_payloads = tuple(bytes(payload) for payload in initial_state)
         else:
@@ -458,19 +463,21 @@ class RetroVecEnv(VectorEnv):
             )
         )
         self.signal_schema = MappingProxyType(
-            {
-                name: MappingProxyType(
-                    {
-                        "dtype": "int64",
-                        "shape": (),
-                        "available_on_reset": info_filter_mode == "all",
-                        "available_on_step": info_filter_mode != "none",
-                    }
-                )
-                for name in selected_signal_names
-            }
-            if info_filter_mode != "none"
-            else {}
+            (
+                {
+                    name: MappingProxyType(
+                        {
+                            "dtype": "int64",
+                            "shape": (),
+                            "available_on_reset": info_filter_mode == "all",
+                            "available_on_step": info_filter_mode != "none",
+                        },
+                    )
+                    for name in selected_signal_names
+                }
+                if info_filter_mode != "none"
+                else {}
+            ),
         )
         self.capabilities = MappingProxyType(
             {
@@ -507,7 +514,7 @@ class RetroVecEnv(VectorEnv):
                 "supports_state_catalog": True,
                 "supports_sticky_action_prob": True,
                 "supports_surface_variants": False,
-            }
+            },
         )
         self._initialized = np.zeros(self.num_envs, dtype=np.bool_)
 
@@ -907,7 +914,7 @@ class RetroVecEnv(VectorEnv):
                     action_bits = self._custom_action_masks[int(value)][0]
                 except (IndexError, TypeError, ValueError) as exc:
                     raise ValueError(
-                        f"custom discrete actions must be in [0, {len(self.action_table) - 1}]"
+                        f"custom discrete actions must be in [0, {len(self.action_table) - 1}]",
                     ) from exc
                 for key in range(self.num_buttons):
                     masks[env_idx, key] = (action_bits >> key) & 1
@@ -994,7 +1001,7 @@ class RetroVecEnv(VectorEnv):
             raise TypeError("options['reset_mask'] must be a NumPy array")
         elif reset_mask.shape != (self.num_envs,):
             raise ValueError(
-                f"options['reset_mask'] must have shape {(self.num_envs,)}"
+                f"options['reset_mask'] must have shape {(self.num_envs,)}",
             )
         elif reset_mask.dtype != np.bool_:
             raise TypeError("options['reset_mask'] must have dtype np.bool_")
@@ -1034,7 +1041,7 @@ class RetroVecEnv(VectorEnv):
             raise TypeError("options['state_indices'] must be a NumPy array")
         elif state_indices.shape != (self.num_envs,):
             raise ValueError(
-                f"options['state_indices'] must have shape {(self.num_envs,)}"
+                f"options['state_indices'] must have shape {(self.num_envs,)}",
             )
         elif state_indices.dtype != np.int32:
             raise TypeError("options['state_indices'] must have dtype np.int32")
@@ -1087,7 +1094,8 @@ class RetroVecEnv(VectorEnv):
         vector_infos["start_source"] = snapshot_mask.astype(np.int8, copy=True)
         vector_infos["_start_source"] = reset_mask.copy()
         noop_counts = np.asarray(
-            self.native.last_noop_reset_counts(), dtype=np.int64
+            self.native.last_noop_reset_counts(),
+            dtype=np.int64,
         ).copy()
         noop_counts[snapshot_mask] = 0
         vector_infos["noop_reset_count"] = noop_counts
@@ -1111,9 +1119,11 @@ class RetroVecEnv(VectorEnv):
             np.array(rewards, dtype=np.float32, copy=True),
             terminations,
             truncations,
-            {}
-            if getattr(self, "_info_filter_mode", "all") == "none"
-            else self._step_infos_to_dict(infos),
+            (
+                {}
+                if getattr(self, "_info_filter_mode", "all") == "none"
+                else self._step_infos_to_dict(infos)
+            ),
         )
 
     def capture_snapshots(self, mask: np.ndarray):
@@ -1148,7 +1158,7 @@ class RetroVecEnv(VectorEnv):
             if len(widths) != 1:
                 raise RuntimeError("vector lanes expose inconsistent RAM sizes")
             result = np.stack(
-                [np.frombuffer(payload, dtype=np.uint8).copy() for payload in payloads]
+                [np.frombuffer(payload, dtype=np.uint8).copy() for payload in payloads],
             )
         result.setflags(write=False)
         return result

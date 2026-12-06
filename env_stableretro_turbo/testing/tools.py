@@ -25,7 +25,9 @@ def load_whitelist(game, inttype):
 
 def scan_missing():
     missing = []
-    for game in env_stableretro_turbo.data.list_games(env_stableretro_turbo.data.Integrations.ALL):
+    for game in env_stableretro_turbo.data.list_games(
+        env_stableretro_turbo.data.Integrations.ALL,
+    ):
         if not env_stableretro_turbo.data.get_file_path(
             game,
             "data.json",
@@ -44,7 +46,10 @@ def scan_missing():
             env_stableretro_turbo.data.Integrations.ALL,
         ):
             missing.append((game, "metadata.json"))
-        if not env_stableretro_turbo.data.list_states(game, env_stableretro_turbo.data.Integrations.ALL):
+        if not env_stableretro_turbo.data.list_states(
+            game,
+            env_stableretro_turbo.data.Integrations.ALL,
+        ):
             missing.append((game, "*.state"))
         if not env_stableretro_turbo.data.get_file_path(
             game,
@@ -281,7 +286,10 @@ def verify_default_state(game, inttype, raw=None):
             / game
             / "metadata.json"
         )
-        if packaged_metadata.is_file() and Path(path).resolve() != packaged_metadata.resolve():
+        if (
+            packaged_metadata.is_file()
+            and Path(path).resolve() != packaged_metadata.resolve()
+        ):
             try:
                 packaged = json.loads(packaged_metadata.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
@@ -302,7 +310,9 @@ def verify_default_state(game, inttype, raw=None):
         try:
             buttons = env_stableretro_turbo.get_system_info(system)["buttons"]
         except KeyError:
-            errors.append((file, f"cannot validate action_sets for unknown system {system}"))
+            errors.append(
+                (file, f"cannot validate action_sets for unknown system {system}"),
+            )
         else:
             seen_names = set()
             for name, table in action_sets.items():
@@ -338,7 +348,9 @@ def verify_default_state(game, inttype, raw=None):
 def verify_hash_collisions():
     errors = []
     seen_hashes = {}
-    for game in env_stableretro_turbo.data.list_games(env_stableretro_turbo.data.Integrations.ALL):
+    for game in env_stableretro_turbo.data.list_games(
+        env_stableretro_turbo.data.Integrations.ALL,
+    ):
         shafile = env_stableretro_turbo.data.get_file_path(
             game,
             "rom.sha",
@@ -385,7 +397,9 @@ def verify_extension(game, inttype):
         return [], errors
     warnings = []
 
-    rom = os.path.split(env_stableretro_turbo.data.get_romfile_path(game, inttype=inttype))[-1]
+    rom = os.path.split(
+        env_stableretro_turbo.data.get_romfile_path(game, inttype=inttype),
+    )[-1]
     platform = env_stableretro_turbo.data.EMU_EXTENSIONS.get(os.path.splitext(rom)[-1])
 
     # Strip version suffix (-vN) from game name for comparison

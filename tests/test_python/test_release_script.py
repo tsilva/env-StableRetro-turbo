@@ -1,7 +1,6 @@
 import importlib.util
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -37,10 +36,10 @@ def test_release_promotes_and_stages_changelog_before_tag_and_push():
     main = source[source.index("def main()") :]
 
     assert main.index("promote_changelog(version)") < main.index(
-        "tag = create_commit_and_tag(version)"
+        "tag = create_commit_and_tag(version)",
     )
     assert main.index("tag = create_commit_and_tag(version)") < main.index(
-        "push_release(remote, branch, tag, args.dry_run_push)"
+        "push_release(remote, branch, tag, args.dry_run_push)",
     )
     assert (
         '"CHANGES.md"'

@@ -31,9 +31,7 @@ def test_resolve_atari_prefers_breakout(monkeypatch):
         lambda: ["AirRaid-Atari2600-v0", "Breakout-Atari2600-v0"],
     )
 
-    assert cli.resolve_target("atari2600") == [
-        ("Atari2600", "Breakout-Atari2600-v0")
-    ]
+    assert cli.resolve_target("atari2600") == [("Atari2600", "Breakout-Atari2600-v0")]
 
 
 def test_resolve_game_id_is_case_insensitive(monkeypatch):
@@ -41,7 +39,7 @@ def test_resolve_game_id_is_case_insensitive(monkeypatch):
     monkeypatch.setattr(cli.retro.data, "list_games", lambda: ["SuperMarioBros-Nes-v0"])
 
     assert cli.resolve_target("supermariobros-nes-v0") == [
-        ("Nes", "SuperMarioBros-Nes-v0")
+        ("Nes", "SuperMarioBros-Nes-v0"),
     ]
 
 
@@ -97,7 +95,17 @@ def test_list_does_not_launch_games(monkeypatch, capsys):
 
 def test_interactive_sms_pause_button_maps_to_enter():
     interactive = object.__new__(RetroInteractive)
-    interactive._buttons = ["B", None, None, "PAUSE", "UP", "DOWN", "LEFT", "RIGHT", "A"]
+    interactive._buttons = [
+        "B",
+        None,
+        None,
+        "PAUSE",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "A",
+    ]
 
     assert interactive.keys_to_act(set()) == [False] * 9
     assert interactive.keys_to_act({"ENTER"}) == [
@@ -197,12 +205,15 @@ def test_retro_interactive_show_obs_uses_ppo_preprocessing(monkeypatch):
         show_obs=True,
     )
 
-    assert {key: env_kwargs[key] for key in (
-        "obs_resize",
-        "obs_crop",
-        "obs_grayscale",
-        "obs_resize_algorithm",
-    )} == {
+    assert {
+        key: env_kwargs[key]
+        for key in (
+            "obs_resize",
+            "obs_crop",
+            "obs_grayscale",
+            "obs_resize_algorithm",
+        )
+    } == {
         "obs_resize": (84, 84),
         "obs_crop": (32, 0, 0, 0),
         "obs_grayscale": True,
@@ -298,15 +309,27 @@ def test_retro_interactive_samples_observation_stack_without_slower_gameplay():
     interactive._observation_sample_steps = 0
     interactive._observation_frames = []
 
-    initial = interactive_module.np.full((1, 1, 1), 1, dtype=interactive_module.np.uint8)
+    initial = interactive_module.np.full(
+        (1, 1, 1),
+        1,
+        dtype=interactive_module.np.uint8,
+    )
     image = interactive.get_observation_image(initial, reset=True)
     assert image[0, :, 0].tolist() == [1, 1, 1, 1]
 
     for value in (2, 3, 4):
-        frame = interactive_module.np.full((1, 1, 1), value, dtype=interactive_module.np.uint8)
+        frame = interactive_module.np.full(
+            (1, 1, 1),
+            value,
+            dtype=interactive_module.np.uint8,
+        )
         assert interactive.get_observation_image(frame) is None
 
-    sampled = interactive_module.np.full((1, 1, 1), 5, dtype=interactive_module.np.uint8)
+    sampled = interactive_module.np.full(
+        (1, 1, 1),
+        5,
+        dtype=interactive_module.np.uint8,
+    )
     image = interactive.get_observation_image(sampled)
     assert image[0, :, 0].tolist() == [1, 1, 1, 5]
 
@@ -342,7 +365,11 @@ def test_cli_show_obs_passes_preprocessed_view_to_player(monkeypatch):
     calls = []
 
     monkeypatch.setattr(cli, "resolve_target", lambda _target: [("Nes", "Game-Nes-v0")])
-    monkeypatch.setattr(cli, "run_game", lambda *args, **kwargs: calls.append((args, kwargs)))
+    monkeypatch.setattr(
+        cli,
+        "run_game",
+        lambda *args, **kwargs: calls.append((args, kwargs)),
+    )
 
     assert cli.main(["play", "nes", "--show-obs"]) == 0
     assert calls == [
@@ -354,7 +381,7 @@ def test_cli_show_obs_passes_preprocessed_view_to_player(monkeypatch):
                 "difficulty": None,
                 "startup_presses": (),
             },
-        )
+        ),
     ]
 
 
@@ -367,7 +394,9 @@ def test_cli_forwards_generic_and_atari_startup_flags(monkeypatch):
         lambda _target: [("Atari2600", "Breakout-Atari2600-v0")],
     )
     monkeypatch.setattr(
-        cli, "run_game", lambda *args, **kwargs: calls.append((args, kwargs))
+        cli,
+        "run_game",
+        lambda *args, **kwargs: calls.append((args, kwargs)),
     )
 
     assert (
@@ -383,7 +412,7 @@ def test_cli_forwards_generic_and_atari_startup_flags(monkeypatch):
                 "a",
                 "--press",
                 "BUTTON:2",
-            ]
+            ],
         )
         == 0
     )
@@ -396,7 +425,7 @@ def test_cli_forwards_generic_and_atari_startup_flags(monkeypatch):
                 "difficulty": "A",
                 "startup_presses": (("BUTTON", 2),),
             },
-        )
+        ),
     ]
 
 
@@ -449,7 +478,7 @@ def test_startup_configuration_applies_mode_difficulty_reset_and_presses():
     )
 
     assert [call for call in env.calls if call == ("step", (2,))] == [
-        ("step", (2,))
+        ("step", (2,)),
     ] * 4
     assert ("raw", (10, 11), 0) in env.calls
     assert ("step", (3,)) in env.calls
@@ -475,7 +504,10 @@ def test_atari_flags_reject_non_atari_games():
 
 
 def test_observation_view_tiles_frame_stacked_grayscale_pixels():
-    observation = interactive_module.np.array([[[1, 2, 3, 4]]], dtype=interactive_module.np.uint8)
+    observation = interactive_module.np.array(
+        [[[1, 2, 3, 4]]],
+        dtype=interactive_module.np.uint8,
+    )
 
     image = interactive_module._observation_to_rgb(observation)
 

@@ -77,20 +77,73 @@ def test_retro_vec_env_legacy_aliases_are_removed():
         param.kind is inspect.Parameter.VAR_KEYWORD for param in params.values()
     )
     assert tuple(params) == (
-        "self", "game", "state", "scenario", "info", "use_restricted_actions",
-        "record", "players", "inttype", "obs_type", "render_mode", "num_envs",
-        "num_threads", "rom_path", "transport", "obs_copy", "obs_resize",
-        "obs_crop", "obs_crop_mode", "obs_crop_fill", "obs_grayscale",
-        "obs_resize_algorithm", "obs_layout", "frame_skip", "frame_stack",
-        "maxpool_last_two", "noop_reset_max", "use_fire_reset",
-        "sticky_action_prob", "reward_clip", "info_filter",
-        "info_frame_stack_keys", "state_catalog",
+        "self",
+        "game",
+        "state",
+        "scenario",
+        "info",
+        "use_restricted_actions",
+        "record",
+        "players",
+        "inttype",
+        "obs_type",
+        "render_mode",
+        "num_envs",
+        "num_threads",
+        "rom_path",
+        "transport",
+        "obs_copy",
+        "obs_resize",
+        "obs_crop",
+        "obs_crop_mode",
+        "obs_crop_fill",
+        "obs_grayscale",
+        "obs_resize_algorithm",
+        "obs_layout",
+        "frame_skip",
+        "frame_stack",
+        "maxpool_last_two",
+        "noop_reset_max",
+        "use_fire_reset",
+        "sticky_action_prob",
+        "reward_clip",
+        "info_filter",
+        "info_frame_stack_keys",
+        "state_catalog",
     )
     assert tuple(parameter.default for parameter in tuple(params.values())[1:]) == (
-        inspect.Parameter.empty, None, None, None, "default", False, 1, "stable",
-        "image", None, 1, None, None, "default", "safe_view", (84, 84), None,
-        "remove", 0, True, "area", "chw", 4, 4, False, 0, False, 0.0,
-        False, "all", None, None,
+        inspect.Parameter.empty,
+        None,
+        None,
+        None,
+        "default",
+        False,
+        1,
+        "stable",
+        "image",
+        None,
+        1,
+        None,
+        None,
+        "default",
+        "safe_view",
+        (84, 84),
+        None,
+        "remove",
+        0,
+        True,
+        "area",
+        "chw",
+        4,
+        4,
+        False,
+        0,
+        False,
+        0.0,
+        False,
+        "all",
+        None,
+        None,
     )
     assert all(
         parameter.kind is inspect.Parameter.KEYWORD_ONLY
@@ -109,8 +162,9 @@ def test_retro_vec_env_legacy_aliases_are_removed():
 
 
 def test_retro_vec_env_public_export():
-    import env_stableretro_turbo as retro
     from gymnasium.vector import AutoresetMode
+
+    import env_stableretro_turbo as retro
 
     assert issubclass(retro.RetroVecEnv, gym.vector.VectorEnv)
     assert retro.RetroVecEnv.metadata["autoreset_mode"] is AutoresetMode.DISABLED
@@ -589,10 +643,13 @@ def test_retro_vec_env_turbo_api_v2_capabilities_ownership_and_rendering(tmp_pat
         assert tuple(env.signal_schema) == ()
         with pytest.raises(TypeError, match="NumPy array"):
             env.step([0] * env.num_envs)
-        transition = env.step(
-            np.zeros((env.num_envs, env.num_buttons), dtype=np.uint8)
-        )
-        for value in (observations, *transition[:4], *infos.values(), *transition[4].values()):
+        transition = env.step(np.zeros((env.num_envs, env.num_buttons), dtype=np.uint8))
+        for value in (
+            observations,
+            *transition[:4],
+            *infos.values(),
+            *transition[4].values(),
+        ):
             assert value.dtype != np.dtype(object)
         images = env.get_images()
         assert len(images) == env.num_envs
@@ -693,6 +750,7 @@ def test_native_retro_vec_env_rejects_frame_geometry_before_observation_write(tm
 )
 def test_retro_vec_env_rejects_native_observation_contract_mismatch(observations):
     import gymnasium as gym
+
     from env_stableretro_turbo.vec_env import RetroVecEnv
 
     env = RetroVecEnv.__new__(RetroVecEnv)
@@ -786,7 +844,9 @@ def test_retro_vec_env_crop_remove_matches_default(tmp_path):
 
         np.testing.assert_array_equal(explicit_obs, default_obs)
         assert explicit_obs.shape[1] == full_obs.shape[1] - 32
-        assert explicit_env.observation_space.shape == default_env.observation_space.shape
+        assert (
+            explicit_env.observation_space.shape == default_env.observation_space.shape
+        )
     finally:
         default_env.close()
         explicit_env.close()
@@ -806,7 +866,9 @@ def test_retro_vec_env_crop_none_ignores_mask_mode(tmp_path):
         mask_mode_obs = mask_mode_env.reset()[0]
 
         np.testing.assert_array_equal(mask_mode_obs, default_obs)
-        assert mask_mode_env.observation_space.shape == default_env.observation_space.shape
+        assert (
+            mask_mode_env.observation_space.shape == default_env.observation_space.shape
+        )
     finally:
         default_env.close()
         mask_mode_env.close()
@@ -915,7 +977,6 @@ def test_retro_vec_env_rejects_unsupported_render_mode_before_resources():
 
 
 def test_retro_vec_env_masked_reset_preserves_unselected_lane(tmp_path):
-    from gymnasium.vector import AutoresetMode
 
     kwargs = {
         "info_filter": "all",
@@ -994,7 +1055,6 @@ def test_retro_vec_env_reset_mask_validation(tmp_path, options, error, message):
 
 
 def test_retro_vec_env_explicit_state_indices_and_per_lane_seeds():
-    from gymnasium.vector import AutoresetMode
 
     rom_path = _mario_rom_path_or_skip()
     kwargs = {
@@ -1103,7 +1163,10 @@ def test_retro_vec_env_seeded_positive_noop_counts_are_inclusive(tmp_path):
         _observations, first = env.reset(seed=[17, 18])
         _observations, second = env.reset(seed=[17, 18])
         assert first["noop_reset_count"].dtype == np.int64
-        np.testing.assert_array_equal(first["noop_reset_count"], second["noop_reset_count"])
+        np.testing.assert_array_equal(
+            first["noop_reset_count"],
+            second["noop_reset_count"],
+        )
         assert np.all(first["noop_reset_count"] >= 1)
         assert np.all(first["noop_reset_count"] <= 3)
     finally:
@@ -1144,16 +1207,22 @@ def test_retro_vec_env_same_process(tmp_path):
         obs = env.reset()[0]
         assert obs.shape == (4, 84, 84, 4)
         assert obs.dtype == np.uint8
-        assert all(env.single_observation_space.contains(obs[i]) for i in range(env.num_envs))
+        assert all(
+            env.single_observation_space.contains(obs[i]) for i in range(env.num_envs)
+        )
 
-        actions = np.asarray([env.single_action_space.sample() for _ in range(env.num_envs)])
+        actions = np.asarray(
+            [env.single_action_space.sample() for _ in range(env.num_envs)],
+        )
         obs, rewards, dones, infos = _step(env, actions)
         assert obs.shape == (4, 84, 84, 4)
         assert rewards.shape == (4,)
         assert rewards.dtype == np.float32
         assert dones.tolist() == [False, False, False, False]
         assert len(infos) == 4
-        assert all(env.single_observation_space.contains(obs[i]) for i in range(env.num_envs))
+        assert all(
+            env.single_observation_space.contains(obs[i]) for i in range(env.num_envs)
+        )
     finally:
         env.close()
 
@@ -1236,16 +1305,22 @@ def test_retro_vec_env_chw_observation_layout(tmp_path):
         assert obs.dtype == np.uint8
         assert env.single_observation_space.shape == (4, 84, 84)
         assert env.observation_space.shape == (2, 4, 84, 84)
-        assert all(env.single_observation_space.contains(obs[i]) for i in range(env.num_envs))
+        assert all(
+            env.single_observation_space.contains(obs[i]) for i in range(env.num_envs)
+        )
 
-        actions = np.asarray([env.single_action_space.sample() for _ in range(env.num_envs)])
+        actions = np.asarray(
+            [env.single_action_space.sample() for _ in range(env.num_envs)],
+        )
         obs, rewards, dones, infos = _step(env, actions)
         assert obs.shape == (2, 4, 84, 84)
         assert rewards.shape == (2,)
         assert rewards.dtype == np.float32
         assert dones.tolist() == [False, False]
         assert len(infos) == 2
-        assert all(env.single_observation_space.contains(obs[i]) for i in range(env.num_envs))
+        assert all(
+            env.single_observation_space.contains(obs[i]) for i in range(env.num_envs)
+        )
     finally:
         env.close()
 
@@ -1378,7 +1453,7 @@ def test_retro_vec_env_rejects_invalid_keyword_values(
 
 def test_retro_vec_env_validates_mixed_state_config():
     import env_stableretro_turbo as retro
-    from env_stableretro_turbo.vec_env import RetroVecEnv, _STATE_UNSET
+    from env_stableretro_turbo.vec_env import _STATE_UNSET, RetroVecEnv
 
     resolve = RetroVecEnv._resolve_state_config
     game = "SuperMarioBros-Nes-v0"
@@ -1401,7 +1476,10 @@ def test_retro_vec_env_validates_mixed_state_config():
         resolve(retro, game, _STATE_UNSET, ("Level1-1", ""))
 
     states, labels, state_collection = resolve(
-        retro, game, _STATE_UNSET, ("Level1-1", "Level1-4")
+        retro,
+        game,
+        _STATE_UNSET,
+        ("Level1-1", "Level1-4"),
     )
     assert states == ["Level1-1", "Level1-4"]
     assert labels == ["Level1-1", "Level1-4"]
@@ -1601,8 +1679,14 @@ def test_retro_vec_env_selected_info_keys(tmp_path):
         default_env.reset()
         selected_env.reset()
         action = np.zeros((1, default_env.num_buttons), dtype=np.uint8)
-        default_obs, default_rewards, default_dones, default_infos = _step(default_env, action)
-        selected_obs, selected_rewards, selected_dones, selected_infos = _step(selected_env, action)
+        default_obs, default_rewards, default_dones, default_infos = _step(
+            default_env,
+            action,
+        )
+        selected_obs, selected_rewards, selected_dones, selected_infos = _step(
+            selected_env,
+            action,
+        )
 
         np.testing.assert_array_equal(default_obs, selected_obs)
         np.testing.assert_array_equal(default_rewards, selected_rewards)
@@ -1657,6 +1741,7 @@ def test_retro_vec_env_unsafe_view_aliases_observations(tmp_path):
 
 def test_retro_vec_env_forwards_per_env_reset_seeds():
     import gymnasium as gym
+
     from env_stableretro_turbo.vec_env import RetroVecEnv
 
     class FakeNative:
@@ -1896,7 +1981,6 @@ def _authority_breakout_state_path():
 
 
 def _make_breakout_vec_env(**kwargs):
-    import env_stableretro_turbo as retro
     from env_stableretro_turbo.vec_env import RetroVecEnv
 
     if not _has_stella_core():
@@ -2178,7 +2262,10 @@ def test_retro_vec_env_atari_crop_mask_area_indexed_matches_framebuffer(monkeypa
 
     def trace(*, indexed: bool):
         if indexed:
-            monkeypatch.delenv("ENV_STABLERETRO_TURBO_DISABLE_ATARI_INDEXED_VIDEO", raising=False)
+            monkeypatch.delenv(
+                "ENV_STABLERETRO_TURBO_DISABLE_ATARI_INDEXED_VIDEO",
+                raising=False,
+            )
         else:
             monkeypatch.setenv("ENV_STABLERETRO_TURBO_DISABLE_ATARI_INDEXED_VIDEO", "1")
         env = _make_breakout_vec_env(**common)
@@ -2247,7 +2334,13 @@ def test_stella_live_snapshot_continuation_is_exact():
 
     import env_stableretro_turbo as retro
 
-    root = Path(__file__).resolve().parents[2] / "env_stableretro_turbo" / "data" / "stable" / "Breakout-Atari2600-v0"
+    root = (
+        Path(__file__).resolve().parents[2]
+        / "env_stableretro_turbo"
+        / "data"
+        / "stable"
+        / "Breakout-Atari2600-v0"
+    )
     env = retro.RetroVecEnv(
         "Breakout-Atari2600-v0",
         state=str(root / "Start.state"),
@@ -2273,16 +2366,20 @@ def test_stella_live_snapshot_continuation_is_exact():
         expected = []
         for action in suffix:
             observation = env.step(np.asarray([action]))[0]
-            expected.append((observation.copy(), env.ram().copy(), env.render_lane(0).copy()))
+            expected.append(
+                (observation.copy(), env.ram().copy(), env.render_lane(0).copy()),
+            )
         env.reset(
             options={
                 "reset_mask": np.ones(1, dtype=np.bool_),
                 "state_indices": np.full(1, -1, dtype=np.int32),
                 "snapshots": list(handles),
-            }
+            },
         )
         for action, (expected_obs, expected_ram, expected_frame) in zip(
-            suffix, expected, strict=True
+            suffix,
+            expected,
+            strict=True,
         ):
             observation = env.step(np.asarray([action]))[0]
             np.testing.assert_array_equal(observation, expected_obs)
@@ -2293,7 +2390,6 @@ def test_stella_live_snapshot_continuation_is_exact():
 
 
 def _native_atari_render_skip_trace(tmp_path, *, disable_render_skip, state_path):
-    import env_stableretro_turbo as retro
     from env_stableretro_turbo.vec_env import RetroVecEnv
 
     if disable_render_skip:
@@ -2568,14 +2664,19 @@ def test_retro_vec_env_mario_infos_if_rom_present():
         terminal_env.reset()
         action = np.zeros((1, env.num_buttons), dtype=np.uint8)
         _, rewards, dones, infos = _step(env, action)
-        _, terminal_rewards, terminal_dones, terminal_infos = _step(terminal_env, action)
+        _, terminal_rewards, terminal_dones, terminal_infos = _step(
+            terminal_env,
+            action,
+        )
 
         assert rewards.tolist() == terminal_rewards.tolist()
         assert dones.tolist() == terminal_dones.tolist()
         assert terminal_infos == [{}]
         assert len(infos) == 1
         assert expected_keys.issubset(infos[0])
-        assert all(isinstance(infos[0][key], (int, np.integer)) for key in expected_keys)
+        assert all(
+            isinstance(infos[0][key], (int, np.integer)) for key in expected_keys
+        )
     finally:
         env.close()
         terminal_env.close()
@@ -2717,7 +2818,11 @@ def _assert_native_traces_equal(left, right):
         right_obs, right_rewards, right_dones, right_infos = right_item
         assert left_obs == right_obs, step
         if left_rewards is not None:
-            np.testing.assert_array_equal(left_rewards, right_rewards, err_msg=str(step))
+            np.testing.assert_array_equal(
+                left_rewards,
+                right_rewards,
+                err_msg=str(step),
+            )
         if left_dones is not None:
             np.testing.assert_array_equal(left_dones, right_dones, err_msg=str(step))
         assert left_infos == right_infos, step
@@ -2903,7 +3008,6 @@ def test_retro_vec_env_mario_noop_seed_divergence(obs_copy):
 
 
 def test_retro_vec_env_masked_reset_preserves_unselected_lane_trajectory():
-    from gymnasium.vector import AutoresetMode
 
     rom_path = _mario_rom_path_or_skip()
     kwargs = dict(
@@ -2933,13 +3037,19 @@ def test_retro_vec_env_masked_reset_preserves_unselected_lane_trajectory():
         np.testing.assert_array_equal(reset_obs[~mask], before[~mask])
         for key in ("x_pos", "state_index", "start_source"):
             if key in reset_infos:
-                assert np.asarray(reset_infos[f"_{key}"])[~mask].tolist() == [False, False]
+                assert np.asarray(reset_infos[f"_{key}"])[~mask].tolist() == [
+                    False,
+                    False,
+                ]
 
         env_step = env.step(actions)
         control_step = control.step(actions)
         np.testing.assert_array_equal(env_step[0][~mask], control_step[0][~mask])
         np.testing.assert_array_equal(env_step[1][~mask], control_step[1][~mask])
-        np.testing.assert_array_equal(env.active_state_indices()[~mask], control.active_state_indices()[~mask])
+        np.testing.assert_array_equal(
+            env.active_state_indices()[~mask],
+            control.active_state_indices()[~mask],
+        )
     finally:
         env.close()
         control.close()
@@ -2981,7 +3091,7 @@ def test_retro_vec_env_live_snapshots_support_fanout_and_exact_replay(tmp_path):
                 "reset_mask": reset_mask,
                 "state_indices": starts,
                 "snapshots": [handles[0], None, handles[0], None],
-            }
+            },
         )
         np.testing.assert_array_equal(reset_obs[0], reset_obs[2])
         np.testing.assert_array_equal(reset_obs[3], unselected_before)
@@ -3006,7 +3116,7 @@ def test_retro_vec_env_live_snapshots_support_fanout_and_exact_replay(tmp_path):
                 "reset_mask": reset_mask,
                 "state_indices": starts,
                 "snapshots": [handles[0], None, handles[0], None],
-            }
+            },
         )
         second = env.step(replay_actions)
         for first_value, second_value in zip(first[:4], second[:4], strict=True):
@@ -3033,7 +3143,7 @@ def test_retro_vec_env_live_snapshot_owner_and_conflicts_are_atomic(tmp_path):
                     "reset_mask": mask,
                     "state_indices": np.array([0, -1], dtype=np.int32),
                     "snapshots": handles,
-                }
+                },
             )
         np.testing.assert_array_equal(env._observations, before)
 
@@ -3044,7 +3154,7 @@ def test_retro_vec_env_live_snapshot_owner_and_conflicts_are_atomic(tmp_path):
                     "reset_mask": mask,
                     "state_indices": np.full(2, -1, dtype=np.int32),
                     "snapshots": handles,
-                }
+                },
             )
         np.testing.assert_array_equal(other._observations, other_before)
 
@@ -3066,7 +3176,6 @@ def test_retro_vec_env_live_snapshot_owner_and_conflicts_are_atomic(tmp_path):
 
 
 def test_retro_vec_env_explicit_state_indices_and_validation_are_atomic():
-    from gymnasium.vector import AutoresetMode
 
     rom_path = _mario_rom_path_or_skip()
     env = _make_mario_retro_vec_env(
@@ -3082,7 +3191,10 @@ def test_retro_vec_env_explicit_state_indices_and_validation_are_atomic():
         mask = np.array([True, False, True], dtype=np.bool_)
         starts = np.array([1, 999, 0], dtype=np.int32)
         _, infos = env.reset(options={"reset_mask": mask, "state_indices": starts})
-        np.testing.assert_array_equal(env.active_state_indices(), [1, before_states[1], 0])
+        np.testing.assert_array_equal(
+            env.active_state_indices(),
+            [1, before_states[1], 0],
+        )
         assert _single_info(infos, 0)["state_index"] == 1
         assert _single_info(infos, 2)["state_index"] == 0
 
@@ -3093,7 +3205,7 @@ def test_retro_vec_env_explicit_state_indices_and_validation_are_atomic():
                 options={
                     "reset_mask": np.array([True, False, False], dtype=np.bool_),
                     "state_indices": np.array([9, -1, -1], dtype=np.int32),
-                }
+                },
             )
         np.testing.assert_array_equal(env._observations, snapshot)
         np.testing.assert_array_equal(env.active_state_indices(), active)

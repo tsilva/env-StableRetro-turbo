@@ -10,7 +10,11 @@ for game in env_stableretro_turbo.data.list_games(Integrations.ALL):
     num_types = 0
 
     if os.path.exists(
-        os.path.join(env_stableretro_turbo.data.path(), *Integrations.STABLE.paths, game),
+        os.path.join(
+            env_stableretro_turbo.data.path(),
+            *Integrations.STABLE.paths,
+            game,
+        ),
     ):
         all_games.append((game, Integrations.STABLE))
         num_types += 1
@@ -26,7 +30,11 @@ for game in env_stableretro_turbo.data.list_games(Integrations.ALL):
         num_types += 1
 
     if os.path.exists(
-        os.path.join(env_stableretro_turbo.data.path(), *Integrations.CONTRIB_ONLY.paths, game),
+        os.path.join(
+            env_stableretro_turbo.data.path(),
+            *Integrations.CONTRIB_ONLY.paths,
+            game,
+        ),
     ):
         all_games.append((game, Integrations.CONTRIB_ONLY))
         num_types += 1
