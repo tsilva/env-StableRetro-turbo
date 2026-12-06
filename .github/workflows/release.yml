@@ -378,7 +378,6 @@ jobs:
       name: pypi
       url: https://pypi.org/p/env-stableretro-turbo
     permissions:
-      contents: write
       id-token: write
     steps:
       - name: Download audited distributions
@@ -392,17 +391,39 @@ jobs:
         with:
           packages-dir: publish/primary
 
-      - name: Create immutable GitHub release
+  github-release:
+    name: Publish GitHub release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs:
+      - validate
+      - publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download audited distributions
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-v${{ needs.validate.outputs.version }}
+          path: publish
+
+      - name: Prepare release assets and title
+        shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
         run: |
+          set -euo pipefail
           mkdir release-assets
           cp publish/primary/* release-assets/
           tar -C publish/evidence -czf \
-            "release-assets/parity-receipts-v${{ needs.validate.outputs.version }}.tar.gz" \
+            "release-assets/parity-receipts-v${RELEASE_VERSION}.tar.gz" \
             parity-receipts
-          gh release create "v${{ needs.validate.outputs.version }}" release-assets/* \
-            --repo "${GITHUB_REPOSITORY}" \
-            --verify-tag \
-            --title "env-StableRetro-turbo ${{ needs.validate.outputs.version }}" \
-            --generate-notes
+          printf 'env-StableRetro-turbo %s\n' "$RELEASE_VERSION" > "$RUNNER_TEMP/release-title.txt"
+
+      - name: Create immutable GitHub release
+        uses: tsilva/.github/.github/actions/publish-github-package-release@93cab7efea04fde6255dc4df846cd46f9c6b0ccd
+        with:
+          tag: ${{ github.ref_name }}
+          asset-directory: release-assets
+          release-title-file: ${{ runner.temp }}/release-title.txt
+          require-existing-tag: 'true'
