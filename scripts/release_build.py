@@ -674,7 +674,9 @@ def audit_wheel(wheel: Path, version: str, platform_name: str) -> dict[str, obje
     python_abi = tag.replace("cp", "")
     if platform_name == "macos-arm64":
         expected_names = {path.name for path in expected_macos_wheels(version)}
-        expected_extension = f"env_stableretro_turbo/_retro.cpython-{python_abi}-darwin.so"
+        expected_extension = (
+            f"env_stableretro_turbo/_retro.cpython-{python_abi}-darwin.so"
+        )
         core_suffix = ".dylib"
     elif platform_name == "linux-x86_64":
         expected_names = {path.name for path in expected_linux_wheels(version)}
@@ -800,7 +802,8 @@ def audit_sdist(sdist: Path, version: str) -> dict[str, object]:
         "only_public_core_sources": source_core_dirs <= PUBLIC_CORE_SOURCE_DIRS,
         "only_public_data_platforms": data_platforms <= public_platforms,
         "has_bundled_saved_states": any(
-            name.startswith(f"{root}/env_stableretro_turbo/data/") and name.endswith(".state")
+            name.startswith(f"{root}/env_stableretro_turbo/data/")
+            and name.endswith(".state")
             for name in names
         ),
         "no_libzip_regression_corpus": not any(

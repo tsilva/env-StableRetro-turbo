@@ -12,7 +12,6 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-
 DEFAULT_PLATFORMS = ("GameBoy", "Nes", "Snes", "Genesis", "Sms", "SCD")
 
 
@@ -63,7 +62,10 @@ def refresh_record(root: Path) -> None:
 def repack_wheel(root: Path, wheel: Path) -> None:
     tmp_wheel = wheel.with_suffix(".whl.tmp")
     with zipfile.ZipFile(
-        tmp_wheel, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+        tmp_wheel,
+        "w",
+        compression=zipfile.ZIP_DEFLATED,
+        compresslevel=9,
     ) as zf:
         for path in sorted(p for p in root.rglob("*") if p.is_file()):
             rel = path.relative_to(root).as_posix()
@@ -96,7 +98,10 @@ def prune_wheel(wheel: Path, out_dir: Path | None, platforms: set[str]) -> Path:
                 removed_bytes += path.stat().st_size
                 path.unlink()
 
-        for directory in sorted((p for p in root.rglob("*") if p.is_dir()), reverse=True):
+        for directory in sorted(
+            (p for p in root.rglob("*") if p.is_dir()),
+            reverse=True,
+        ):
             try:
                 directory.rmdir()
             except OSError:
@@ -120,7 +125,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    platforms = {platform.strip() for platform in args.platforms.split(",") if platform.strip()}
+    platforms = {
+        platform.strip() for platform in args.platforms.split(",") if platform.strip()
+    }
     for wheel in args.wheels:
         prune_wheel(wheel, args.out_dir, platforms)
 

@@ -11,7 +11,6 @@ import numpy as np
 
 import env_stableretro_turbo as retro
 
-
 PREFERRED_GAMES = {
     "Atari2600": "Breakout-Atari2600-v0",
     "GameBoy": "GradiusTheInterstellarAssault-GameBoy-v0",
@@ -72,7 +71,7 @@ def _parse_startup_press(value: str) -> tuple[str, int]:
             count = int(raw_count)
         except ValueError as error:
             raise argparse.ArgumentTypeError(
-                f"startup button count must be an integer: {value!r}"
+                f"startup button count must be an integer: {value!r}",
             ) from error
     else:
         name = value.strip()
@@ -132,7 +131,9 @@ def resolve_target(target: str) -> list[tuple[str, str]]:
 
     if target.lower() == "all":
         if not installed:
-            raise ValueError("No imported ROMs were found. Import a ROM before using `all`.")
+            raise ValueError(
+                "No imported ROMs were found. Import a ROM before using `all`.",
+            )
         return [
             (platform, select_game(platform, installed[platform]))
             for platform in sorted(installed)
@@ -150,13 +151,13 @@ def resolve_target(target: str) -> list[tuple[str, str]]:
             return [(platform, select_game(platform, games))]
         raise ValueError(
             f"No imported ROMs are available for {platform}. "
-            "Run `env-stableretro-turbo play --list` to see runnable platforms."
+            "Run `env-stableretro-turbo play --list` to see runnable platforms.",
         )
 
     choices = ", ".join(sorted(platforms_by_alias))
     raise ValueError(
         f"Unknown platform or game ID: {target}. "
-        f"Use a game ID, one of: {choices}, or all."
+        f"Use a game ID, one of: {choices}, or all.",
     )
 
 
@@ -168,7 +169,7 @@ def _button_index(env, requested: str) -> int:
     available = ", ".join(str(button) for button in env.buttons if button is not None)
     raise ValueError(
         f"button {requested!r} is unavailable for {env.gamename}; "
-        f"available buttons: {available}"
+        f"available buttons: {available}",
     )
 
 
@@ -208,7 +209,7 @@ def _apply_startup_configuration(
     if mode is not None or difficulty is not None:
         if platform != "Atari2600":
             raise ValueError(
-                "--mode and --difficulty are only supported for Atari2600 games"
+                "--mode and --difficulty are only supported for Atari2600 games",
             )
         if mode is not None:
             observation = _pulse_button(env, "SELECT", mode)
@@ -255,7 +256,7 @@ def run_game(
         player._image = player.get_image(observation, player._env)
         if player._observation_window is not None:
             player._observation_window.set_image(
-                player.get_observation_image(observation, reset=True)
+                player.get_observation_image(observation, reset=True),
             )
     player.run()
 

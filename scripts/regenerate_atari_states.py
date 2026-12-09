@@ -12,7 +12,6 @@ from pathlib import Path
 import env_stableretro_turbo as retro
 from env_stableretro_turbo.stella_state import migrate_legacy_state
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_ROOT = REPO_ROOT / "env_stableretro_turbo" / "data" / "stable"
 

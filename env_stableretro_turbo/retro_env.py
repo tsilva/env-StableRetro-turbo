@@ -230,7 +230,7 @@ class RetroEnv(gym.Env, EzPickle):
                 selected = self._custom_action_masks[int(a)]
             except (IndexError, TypeError, ValueError) as exc:
                 raise ValueError(
-                    f"custom discrete action must be in [0, {len(self.action_table) - 1}]"
+                    f"custom discrete action must be in [0, {len(self.action_table) - 1}]",
                 ) from exc
             actions = []
             for action in selected:
