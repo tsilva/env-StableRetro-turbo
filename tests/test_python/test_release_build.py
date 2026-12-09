@@ -148,7 +148,7 @@ def test_should_ignore_root_build_but_not_skill_build_directory():
 
     assert release_build.should_ignore(Path("build"))
     assert release_build.should_ignore(Path(".ccache"))
-    assert not release_build.should_ignore(Path(".codex/skills/build"))
+    assert not release_build.should_ignore(Path(".agents/skills/build"))
 
 
 def test_rom_payload_detection_is_path_scoped():

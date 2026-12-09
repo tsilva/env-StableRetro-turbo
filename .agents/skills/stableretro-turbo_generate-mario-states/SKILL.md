@@ -1,5 +1,5 @@
 ---
-name: generate-mario-states
+name: stableretro-turbo_generate-mario-states
 description: Generate and validate Super Mario Bros NES stable-retro state files in env-StableRetro-turbo. Use when asked to create missing SuperMarioBros-Nes-v0 Level*.state files, inspect which Mario checkpoint states are missing, compare generated states to NESMaps screenshots, or deploy generated SMB states into a local installed env-stableretro-turbo package.
 ---
 
@@ -20,13 +20,13 @@ Use the local source of truth first:
 Generate missing states into the repo data folder:
 
 ```bash
-python3 .codex/skills/generate-mario-states/scripts/generate_smb_states.py Level2-2 Level2-3 Level2-4 --screens-dir /private/tmp/smb_generated_screens
+python3 .agents/skills/stableretro-turbo_generate-mario-states/scripts/generate_smb_states.py Level2-2 Level2-3 Level2-4 --screens-dir /private/tmp/smb_generated_screens
 ```
 
 Generate into a temporary folder for validation without touching repo data:
 
 ```bash
-python3 .codex/skills/generate-mario-states/scripts/generate_smb_states.py Level2-2 --output-dir /private/tmp/smb_states --screens-dir /private/tmp/smb_screens
+python3 .agents/skills/stableretro-turbo_generate-mario-states/scripts/generate_smb_states.py Level2-2 --output-dir /private/tmp/smb_states --screens-dir /private/tmp/smb_screens
 ```
 
 Verify available states from the package actually being used:
