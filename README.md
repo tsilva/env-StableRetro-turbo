@@ -201,9 +201,9 @@ uv tool install \
 
 ## Publishing credentials
 
-Supply credentials required by your chosen release workflow through its normal,
-trusted mechanism. Repository commands do not load a personal credential manager.
-Keep credentials out of tracked files, dotenv files and command arguments.
+Package releases use PyPI Trusted Publishing through the repository release workflow.
+Local PyPI password manifests and legacy tokens have been retired. Keep credentials
+out of dotenv files and command arguments.
 
 ## Architecture
 

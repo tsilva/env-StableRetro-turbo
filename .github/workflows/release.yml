@@ -381,6 +381,18 @@ jobs:
       contents: write
       id-token: write
     steps:
+      - name: Checkout release source for notes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - name: Generate release notes from committed changes
+        shell: bash
+        run: |
+          python3 .agents/skills/stableretro-turbo_build-release/scripts/release_notes.py \
+            --version "${GITHUB_REF_NAME#v}" --tag-prefix "v" \
+            --ref "$GITHUB_SHA" > "$RUNNER_TEMP/release-notes.md"
       - name: Download audited distributions
         uses: actions/download-artifact@v4
         with:
@@ -405,4 +417,4 @@ jobs:
             --repo "${GITHUB_REPOSITORY}" \
             --verify-tag \
             --title "env-StableRetro-turbo ${{ needs.validate.outputs.version }}" \
-            --generate-notes
+            --notes-file "$RUNNER_TEMP/release-notes.md"

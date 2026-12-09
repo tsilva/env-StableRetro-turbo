@@ -2,7 +2,7 @@
 
 ```{eval-rst}
 .. changelog::
-    :github: https://github.com/Farama-Foundation/stable-retro/releases
+    :github: https://github.com/tsilva/env-StableRetro-turbo/releases
     :pypi:
     :changelog-url:
 ```

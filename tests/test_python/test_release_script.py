@@ -1,4 +1,5 @@
 import importlib.util
+import subprocess
 from pathlib import Path
 
 
@@ -14,37 +15,26 @@ def _release_module():
     return module
 
 
-def test_release_promotes_unreleased_changelog(tmp_path, monkeypatch):
+def test_release_commits_and_tags_version_without_changelog(tmp_path, monkeypatch):
     release = _release_module()
-    changes = tmp_path / "CHANGES.md"
-    changes.write_text(
-        "# Changelog\n\n## Unreleased\n\n* New behavior.\n\n## 1.0.0\n\n* Old behavior.\n",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(release, "CHANGES", changes)
+    monkeypatch.setattr(release, "REPO_ROOT", tmp_path)
+    version = tmp_path / "env_stableretro_turbo" / "VERSION.txt"
+    version.parent.mkdir()
+    version.write_text("1.0.1.post1\n")
+    for args in (
+        ["init", "-q"],
+        ["config", "user.name", "Release test"],
+        ["config", "user.email", "release-test@example.invalid"],
+    ):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
 
-    release.promote_changelog("1.0.1.post1", release_date="2026-07-20")
+    tag = release.create_commit_and_tag("1.0.1.post1")
 
-    assert changes.read_text(encoding="utf-8") == (
-        "# Changelog\n\n## Unreleased\n\n* Nothing yet.\n\n"
-        "## 1.0.1.post1 - 2026-07-20\n\n* New behavior.\n\n"
-        "## 1.0.0\n\n* Old behavior.\n"
+    assert tag == "v1.0.1.post1"
+    committed = subprocess.check_output(
+        ["git", "show", f"{tag}:env_stableretro_turbo/VERSION.txt"],
+        cwd=tmp_path,
+        text=True,
     )
-
-
-def test_release_promotes_and_stages_changelog_before_tag_and_push():
-    source = (ROOT / "scripts" / "release.py").read_text(encoding="utf-8")
-    main = source[source.index("def main()") :]
-
-    assert main.index("promote_changelog(version)") < main.index(
-        "tag = create_commit_and_tag(version)"
-    )
-    assert main.index("tag = create_commit_and_tag(version)") < main.index(
-        "push_release(remote, branch, tag, args.dry_run_push)"
-    )
-    assert (
-        '"CHANGES.md"'
-        in source[
-            source.index("def create_commit_and_tag") : source.index("def push_release")
-        ]
-    )
+    assert committed.strip() == "1.0.1.post1"
+    assert not (tmp_path / "CHANGES.md").exists()
