@@ -42,7 +42,7 @@ environment = "CCACHE_DIR=/ccache CCACHE_BASEDIR=/project CCACHE_COMPILERCHECK=c
 repair-wheel-command = "auditwheel repair -w {dest_dir} {wheel} && python scripts/strip_linux_wheel.py {dest_dir}/*.whl && ccache --show-stats"
 
 [tool.uv]
-exclude-newer = "7 days"
+exclude-newer = "24 hours"
 constraint-dependencies = [
   "mistralai!=2.4.6",
   "guardrails-ai!=0.10.1",

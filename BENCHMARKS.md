@@ -65,7 +65,6 @@ available in a Stable Retro-compatible integration under `RETRO_DATA_PATH` or
 
 ```bash
 uv tool install \
-  --exclude-newer-package turbobench-cli=2026-08-12T00:00:00Z \
   turbobench-cli==1.0.0
 turbobench compare supermario/canonical-v1 \
   --left env-stableretro-turbo@1.0.1.post37 \
