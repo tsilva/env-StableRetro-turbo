@@ -205,7 +205,7 @@ jobs:
       contents: read
       attestations: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/parity-reader.yml@209e63b7618ffd037448370f2061b2e26a183ecf
+    uses: tsilva/.github/.github/workflows/parity-reader.yml@9f7ada8f36f7f80864774fa2e4aa450001ac9d65
 
   parity:
     if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva' && (github.event_name == 'push' || inputs.ref == '' || inputs.ref == github.sha || inputs.ref == 'turbo')
@@ -222,7 +222,7 @@ jobs:
     environment: parity
     steps:
       - name: Receive and verify fixed private inputs
-        uses: tsilva/.github/.github/actions/parity-inputs@209e63b7618ffd037448370f2061b2e26a183ecf
+        uses: tsilva/.github/.github/actions/parity-inputs@9f7ada8f36f7f80864774fa2e4aa450001ac9d65
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

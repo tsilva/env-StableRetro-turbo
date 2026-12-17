@@ -50,7 +50,11 @@ produce release evidence.
 ## Private CI inputs
 
 The pinned reader uses GitHub OIDC to retrieve only the R2 pair from the
-root of Infisical project `stableretro-parity` in Production. Keep the public
+root of Infisical project `stableretro-parity` in Production. Both private
+parity workflows use this signer. The Breakout oracle receives one encrypted
+GET authorization for its fixed object. StableRetro receives authorizations
+for its two registered objects. After a key rotation, run the download-only
+check in both repositories before retiring the previous grant. Keep the public
 `R2_ACCOUNT_ID` and `R2_BUCKET` variables in the GitHub `parity`
 environment. No GitHub secret is required for R2. The macOS job attests
 an ephemeral public key before running any repository code. The reader
