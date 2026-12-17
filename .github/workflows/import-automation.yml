@@ -6,4 +6,4 @@ permissions:
 jobs:
   provision:
     if: github.actor_id == '26742' && github.run_attempt == '1'
-    uses: tsilva/.github/.github/workflows/automation-import.yml@885aaec70601c70572c25c2e557415661749c901
+    uses: tsilva/.github/.github/workflows/automation-import.yml@1988b84cd377c0f16aa641cc2549a70906517e66
