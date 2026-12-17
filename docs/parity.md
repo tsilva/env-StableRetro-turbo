@@ -49,17 +49,23 @@ produce release evidence.
 
 ## Private CI inputs
 
-The release workflow's `parity` job downloads its two canonical ROM inputs from
-the private `roms-private` R2 bucket. The existing GitHub `parity` environment
-stores the `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` pair and the `R2_ACCOUNT_ID`
-/ `R2_BUCKET` variables. The job verifies each input against the size and SHA-256
-in `validation/parity-assets.json`; the payloads are not package contents or
-public artifacts.
+The pinned reader uses GitHub OIDC to retrieve only the R2 pair from the
+root of Infisical project `stableretro-parity` in Production. Keep the public
+`R2_ACCOUNT_ID` and `R2_BUCKET` variables in the GitHub `parity`
+environment. No GitHub secret is required for R2. The macOS job attests
+an ephemeral public key before running any repository code. The reader
+encrypts only the fixed 90-second download authorizations. The receiver
+consumes the envelope once and verifies sizes and digests before staging
+inputs. The workflow removes both temporary files and the ciphertext artifact.
+
+Dispatch **Verify private input delivery** on the current default branch
+to check downloads and cleanup without publishing a release. Coordinate
+changes to the input manifest and caller workflow with the shared registry.
 
 The current account-owned token is `github-parity-roms-reader-20261015`, with
 Object Read only access to `roms-private`, expiring **October 15, 2027**. Rotate
 it before expiry: check for active consumers, create a replacement with the same
-scope, update both GitHub environment secrets through protected input, and verify
+scope, update both Infisical values through protected input, and verify
 the exact new identifier plus both downloads and manifest checks in that
 environment before revoking the old grant. Keep downloaded ROMs temporary and
 out of logs/artifacts. A download-only verification checks credential delivery

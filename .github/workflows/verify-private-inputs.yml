@@ -1,0 +1,49 @@
+name: Verify private input delivery
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  authorize-inputs:
+    if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva'
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/parity-reader.yml@209e63b7618ffd037448370f2061b2e26a183ecf
+
+  parity:
+    if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva'
+    permissions:
+      contents: read
+      actions: read
+      attestations: write
+      id-token: write
+    runs-on: macos-15
+    environment: parity
+    steps:
+      - name: Receive and verify fixed private inputs
+        uses: tsilva/.github/.github/actions/parity-inputs@209e63b7618ffd037448370f2061b2e26a183ecf
+      - name: Remove verified inputs without running parity or publishing
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/parity-inputs"
+
+  remove-handoff:
+    needs: [authorize-inputs, parity]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Remove only this run's encrypted handoff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          name="parity-envelope-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          ids="$(gh api "$api/runs/$GITHUB_RUN_ID/artifacts?name=$name" --jq '.artifacts[].id')"
+          for id in $ids; do
+            [[ "$id" =~ ^[0-9]+$ ]]
+            gh api -X DELETE "$api/artifacts/$id"
+          done

@@ -87,12 +87,18 @@ def test_release_parity_fetches_hash_pinned_roms_from_private_r2():
 
     assert "SMB_ROM_GZIP_BASE64" not in workflow
     assert "BREAKOUT_ROM_GZIP_BASE64" not in workflow
-    assert "secrets.R2_ACCESS_KEY_ID" in workflow
-    assert "secrets.R2_SECRET_ACCESS_KEY" in workflow
-    assert "aws s3 cp" in workflow
+    assert "secrets.R2_" not in workflow
+    assert "aws s3 cp" not in workflow
+    assert "parity-envelope-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" in workflow
+    assert "rm -rf" in workflow and "$RUNNER_TEMP/parity-inputs" in workflow
+    reader = re.search(r"tsilva/\.github/\.github/workflows/parity-reader\.yml@([0-9a-f]{40})", workflow)
+    assert reader is not None
+    receiver = "tsilva/.github/.github/actions/parity-inputs@" + reader.group(1)
+    assert receiver in workflow
+    assert workflow.index(receiver) < workflow.index("cp ", workflow.index(receiver))
     assert '"turbobench-cli==2.0.6"' in workflow
     assert "--exclude-newer-package" not in workflow
-    assert "AWS_REGION: auto" in workflow
+    assert "environment: parity" in workflow
     assert "if: ${{ always() }}" in workflow
     assert "candidate/*-cp314-cp314-*.whl" in workflow
     assert "canonical cp311 wheel" not in workflow

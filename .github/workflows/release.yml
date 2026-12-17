@@ -198,7 +198,22 @@ jobs:
           path: wheelhouse-post${{ needs.validate.outputs.post }}-${{ matrix.wheelhouse_suffix }}/*.whl
           if-no-files-found: error
 
+  authorize-inputs:
+    needs: [validate, build]
+    if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva' && (github.event_name == 'push' || inputs.ref == '' || inputs.ref == github.sha || inputs.ref == 'turbo')
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/parity-reader.yml@209e63b7618ffd037448370f2061b2e26a183ecf
+
   parity:
+    if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva' && (github.event_name == 'push' || inputs.ref == '' || inputs.ref == github.sha || inputs.ref == 'turbo')
+    permissions:
+      contents: read
+      actions: read
+      attestations: write
+      id-token: write
     name: Verify exact macOS wheel parity
     needs:
       - validate
@@ -206,6 +221,8 @@ jobs:
     runs-on: macos-15
     environment: parity
     steps:
+      - name: Receive and verify fixed private inputs
+        uses: tsilva/.github/.github/actions/parity-inputs@209e63b7618ffd037448370f2061b2e26a183ecf
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -232,31 +249,20 @@ jobs:
           uv pip install --exclude-newer "24 hours" --python .parity-venv/bin/python \
             "turbobench-cli==2.0.6"
 
-      - name: Fetch lawful canonical ROMs
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_EC2_METADATA_DISABLED: "true"
-          AWS_REGION: auto
-          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ vars.R2_BUCKET }}
-        shell: bash
+      - name: Stage verified private inputs
         run: |
           set -euo pipefail
           manifest=validation/parity-assets.json
-          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           asset_root="$RUNNER_TEMP/turbobench-assets/stable"
           mkdir -p "$asset_root"
           for game in SuperMarioBros-Nes-v0 Breakout-Atari2600-v0; do
             source_dir="env_stableretro_turbo/data/stable/$game"
             cp -R "$source_dir" "$asset_root/$game"
             filename="$(jq -er --arg game "$game" '.roms[$game].filename' "$manifest")"
-            object_key="$(jq -er --arg game "$game" '.roms[$game].object_key' "$manifest")"
             expected_sha256="$(jq -er --arg game "$game" '.roms[$game].sha256' "$manifest")"
             expected_size="$(jq -er --arg game "$game" '.roms[$game].size' "$manifest")"
             target="$asset_root/$game/$filename"
-            aws s3 cp "s3://$R2_BUCKET/$object_key" "$target" \
-              --endpoint-url "$endpoint" --no-progress --only-show-errors
+            cp "$RUNNER_TEMP/parity-inputs/$filename" "$target"
             test "$(shasum -a 256 "$target" | awk '{print $1}')" = "$expected_sha256"
             test "$(stat -f '%z' "$target")" = "$expected_size"
           done
@@ -287,7 +293,7 @@ jobs:
 
       - name: Remove private inputs
         if: ${{ always() }}
-        run: rm -rf "$RUNNER_TEMP/turbobench-assets"
+        run: rm -rf "$RUNNER_TEMP/turbobench-assets" "$RUNNER_TEMP/parity-inputs"
 
       - name: Upload parity receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -295,6 +301,27 @@ jobs:
           name: parity-receipts-v${{ needs.validate.outputs.version }}
           path: parity-receipts/**
           if-no-files-found: error
+
+  remove-handoff:
+    needs: [authorize-inputs, parity]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Remove only this run's encrypted handoff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          name="parity-envelope-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          ids="$(gh api "$api/runs/$GITHUB_RUN_ID/artifacts?name=$name" --jq '.artifacts[].id')"
+          for id in $ids; do
+            [[ "$id" =~ ^[0-9]+$ ]]
+            gh api -X DELETE "$api/artifacts/$id"
+          done
 
   final-check:
     name: Audit release distributions
