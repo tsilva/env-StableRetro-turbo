@@ -5,6 +5,12 @@ on: [pull_request, push]
 permissions:
   contents: read # to fetch code (actions/checkout)
 
+concurrency:
+  group: >-
+    test-cpp-${{ github.event_name }}-${{ github.event_name == 'pull_request' &&
+    github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
+
 jobs:
   build:
     runs-on: ubuntu-latest  # todo, add more OS systems to see if they work as well
