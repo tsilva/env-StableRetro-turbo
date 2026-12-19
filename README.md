@@ -6,6 +6,12 @@
   <!-- repo-tagline:end -->
 </p>
 
+<p align="center">
+  <a href="https://github.com/tsilva/env-StableRetro-turbo/actions/workflows/test-python.yml?query=branch%3Aturbo"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/env-StableRetro-turbo/test-python.yml?branch=turbo&amp;label=CI" alt="Python tests status on turbo" /></a>
+  <a href="https://pypi.org/project/env-stableretro-turbo/"><img src="https://img.shields.io/pypi/v/env-stableretro-turbo?label=PyPI" alt="Latest env-stableretro-turbo version on PyPI" /></a>
+  <a href="https://github.com/tsilva/env-StableRetro-turbo/blob/turbo/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.14-blue" alt="Python 3.14" /></a>
+</p>
+
 Stable Retro Turbo provides Gymnasium-compatible retro game environments with
 native vector execution and preprocessing. Use the `env_stableretro_turbo`
 import and supply your own legally obtained ROMs.
