@@ -10,5 +10,7 @@ updates:
     # Look for GitHub Actions workflows in the `root` directory
     directory: "/"
     # Check the for updates once a week
+    cooldown:
+      default-days: 1
     schedule:
       interval: "weekly"
